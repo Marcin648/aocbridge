@@ -3,6 +3,7 @@
 #include <thread>
 #include <chrono>
 
+#include <CLI/CLI.hpp>
 #include <sbc/sbc.h>
 #include <boost/lockfree/spsc_queue.hpp>
 
@@ -11,10 +12,15 @@
 #include "types.hpp"
 #include "aoc.hpp"
 #include "audio.hpp"
-#include "ptt.hpp"
+#include "pttserial.hpp"
+#include "pttfldigi.hpp"
+
+constexpr usize SAMPLE_RATE = 32000;
+constexpr usize AUDIO_BLOCK_SIZE = 512;
+
 
 using sbc_frame = std::array<u8, 40>;
-using pcm_frame = std::array<s16, 4096>;
+using pcm_frame = std::array<s16, AUDIO_BLOCK_SIZE>;
 
 class SbcEncoderStage : public PipeStage<pcm_frame, sbc_frame> {
 private:
@@ -71,7 +77,7 @@ private:
 public:
     AocSenderStage(const char* device) {
         if (!aoc.open(device)) {
-            fprintf(stderr, "Failed to open AoC device: %s\n", device);
+            fprintf(stderr, "Failed to open AOC device: %s\n", device);
         }
     }
 
@@ -92,16 +98,25 @@ public:
     }
 };
 
-int main(int, char**){
+int main(int argc, char** argv){
+    CLI::App cli{"AOC Bridge - AOC Radio audio transmiter bridge"};
+
+    std::string rfcomm_device = "/dev/rfcomm0";
+    std::string ptt_device = "/dev/ttyACM0";
+
+    cli.add_option("-r,--rfcomm", rfcomm_device, "RFCOMM/BT AOC device path")->capture_default_str();
+    cli.add_option("-p,--ptt", ptt_device, "PTT serial device path")->capture_default_str();
+
+    CLI11_PARSE(cli, argc, argv);
 
     AudioInput audio;
-    if (!audio.open(32000, 4096)) {
+    if (!audio.open(SAMPLE_RATE, AUDIO_BLOCK_SIZE)) {
         fprintf(stderr, "Failed to open audio input\n");
         return 1;
     }
 
     SbcEncoderStage encoder;
-    AocSenderStage aoc_sender("/dev/rfcomm1");
+    AocSenderStage aoc_sender(rfcomm_device.c_str());
 
     encoder.connect(aoc_sender);
 
