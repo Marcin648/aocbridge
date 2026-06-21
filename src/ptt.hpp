@@ -4,9 +4,6 @@
 #include "types.hpp"
 
 class PTT {
-private:
-    struct sp_port* port = nullptr;
-    enum sp_signal old_signals;
 public:
     PTT() = default;
     ~PTT() = default;
@@ -16,8 +13,5 @@ public:
     PTT(PTT&&) = delete;
     PTT& operator=(PTT&&) = delete;
 
-    bool open(const char* device);
-    bool close();
-
-    bool get();
+    virtual bool get() = 0;
 };

@@ -1,8 +1,8 @@
-#include "ptt.hpp"
+#include "pttserial.hpp"
 
 #include <stdio.h>
 
-bool PTT::open(const char* device) {
+bool PTTSerial::open(const char* device) {
     if (port) this->close();
 
     if (sp_get_port_by_name(device, &port) != SP_OK) {
@@ -15,10 +15,12 @@ bool PTT::open(const char* device) {
         return false;
     }
 
+    sp_get_signals(port, &old_signals);
+
     return true;
 }
 
-bool PTT::close() {
+bool PTTSerial::close() {
     if (!port) return false;
 
     sp_close(port);
@@ -27,9 +29,13 @@ bool PTT::close() {
     return true;
 }
 
-bool PTT::get() {
+bool PTTSerial::get() {
     enum sp_signal signals;
     if (!port) return false;
     sp_get_signals(port, &signals);
-    return signals & SP_SIG_DSR;
+    if (state || (signals != old_signals)) {
+        old_signals = signals;
+        return state = signals & SP_SIG_DSR;
+    }
+    return state = false;
 }
