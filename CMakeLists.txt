@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.10.0)
 cmake_policy(SET CMP0167 NEW)
-project(aocptt VERSION 0.1.0 LANGUAGES C CXX)
+project(aocbridge VERSION 0.1.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 
@@ -29,6 +29,6 @@ list(APPEND LIBRARIES PkgConfig::PORTAUDIO)
 # Source files
 file(GLOB_RECURSE SOURCES "src/*.cpp")
 
-add_executable(aocptt ${SOURCES})
-target_link_libraries(aocptt PRIVATE ${LIBRARIES})
+add_executable(aocbridge ${SOURCES})
+target_link_libraries(aocbridge PRIVATE ${LIBRARIES})
 
