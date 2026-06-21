@@ -103,9 +103,15 @@ int main(int argc, char** argv){
 
     std::string rfcomm_device = "/dev/rfcomm0";
     std::string ptt_device = "/dev/ttyACM0";
+    std::string ptt_type = "serial";
+    std::string fldigi_host = "127.0.0.1";
+    u16 fldigi_port = 7362;
 
     cli.add_option("-r,--rfcomm", rfcomm_device, "RFCOMM/BT AOC device path")->capture_default_str();
+    cli.add_option("-t,--ptt-type", ptt_type, "PTT type: serial or fldigi")->capture_default_str();
     cli.add_option("-p,--ptt", ptt_device, "PTT serial device path")->capture_default_str();
+    cli.add_option("--fldigi-host", fldigi_host, "fldigi XML-RPC host")->capture_default_str();
+    cli.add_option("--fldigi-port", fldigi_port, "fldigi XML-RPC port")->capture_default_str();
 
     CLI11_PARSE(cli, argc, argv);
 
@@ -123,10 +129,21 @@ int main(int argc, char** argv){
     encoder.start();
     aoc_sender.start();
 
-    PTT ptt;
-    if (!ptt.open("/dev/ttyACM1")) {
-        fprintf(stderr, "Failed to open PTT device\n");
-        return 1;
+    std::unique_ptr<PTT> ptt;
+    if (ptt_type == "fldigi") {
+        auto ptt_fldigi = std::make_unique<PTTfldigi>();
+        if (!ptt_fldigi->open(fldigi_host.c_str(), fldigi_port)) {
+            fprintf(stderr, "Failed to open PTT fldigi client\n");
+            return 1;
+        }
+        ptt = std::move(ptt_fldigi);
+    } else {
+        auto ptt_serial = std::make_unique<PTTSerial>();
+        if (!ptt_serial->open(ptt_device.c_str())) {
+            fprintf(stderr, "Failed to open PTT serial device\n");
+            return 1;
+        }
+        ptt = std::move(ptt_serial);
     }
 
     while (true) {
@@ -136,11 +153,10 @@ int main(int argc, char** argv){
             break;
         }
 
-        if (ptt.get()) {
+        if (ptt->get()) {
             encoder.push(pcm);
         }
     }
-
     
     sbc_frame end_frame = {0};
     aoc_sender.push(end_frame);

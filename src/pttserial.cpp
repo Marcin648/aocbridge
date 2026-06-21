@@ -10,10 +10,12 @@ bool PTTSerial::open(const char* device) {
     }
 
     if (sp_open(port, SP_MODE_READ_WRITE) != SP_OK) {
+        fprintf(stderr, "Failed to open PTT serial port: %s\n", device);
         sp_free_port(port);
         port = nullptr;
         return false;
     }
+    fprintf(stderr, "Opened PTT serial port: %s\n", device);
 
     sp_get_signals(port, &old_signals);
 
