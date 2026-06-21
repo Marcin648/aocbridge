@@ -1,6 +1,6 @@
 # AOC Bridge
 
-This is a tool that allow transmits audio from a audio device to a Benshi/AOC-protocol radio (UV-Pro, UV-50Pro, GA-5WB, VR-N75, VR-N76, VR-N7500, VR-N7600) over Bluetooth. This makes a bridge between the radio and software like fldigi or any other application that controls PTT, allowing you to use the radio as a regular audio interface for digital modes or voice.
+This is a tool that transmits audio from an audio device to a Benshi/AOC-protocol radio (UV-Pro, UV-50Pro, GA-5WB, VR-N75, VR-N76, VR-N7500, VR-N7600) over Bluetooth. This makes a bridge between the radio and software like fldigi or any other application that controls PTT, allowing you to use the radio as a regular audio interface for digital modes or voice.
 
 ## Dependencies
 
